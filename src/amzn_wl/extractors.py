@@ -2,6 +2,7 @@ import logging
 import urllib.parse
 
 from selenium import webdriver
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.remote.webelement import WebElement
@@ -191,10 +192,14 @@ def get_all_wishlist_items(
 
     wait = WebDriverWait(driver, 10)
     show_more_locator = (By.CSS_SELECTOR, "span.show-more-button")
-    show_more_button = wait.until(EC.element_to_be_clickable(show_more_locator))
-    # driver.execute_script("arguments[0].scrollIntoView(true);", show_more_button)
-    show_more_button.click()
-    wait.until(EC.invisibility_of_element_located((By.CLASS_NAME, "show-more-button")))
+
+    try:
+        show_more_button = wait.until(EC.element_to_be_clickable(show_more_locator))
+        # driver.execute_script("arguments[0].scrollIntoView(true);", show_more_button)
+        show_more_button.click()
+        wait.until(EC.invisibility_of_element_located((By.CLASS_NAME, "show-more-button")))
+    except TimeoutException:
+        pass
 
     elmt = WebDriverWait(driver, 5).until(
         EC.presence_of_element_located((By.ID, "your-lists-nav"))
